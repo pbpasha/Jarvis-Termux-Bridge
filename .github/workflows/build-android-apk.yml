@@ -1,0 +1,57 @@
+name: Build JARVIS Android APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle for wrapper bootstrap
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.1.0'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate missing Android Gradle wrapper files
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/jarvis-wrapper-bootstrap"
+          printf "plugins {}\n" > "$RUNNER_TEMP/jarvis-wrapper-bootstrap/build.gradle"
+          gradle -p "$RUNNER_TEMP/jarvis-wrapper-bootstrap" wrapper --gradle-version 9.1.0
+          cp "$RUNNER_TEMP/jarvis-wrapper-bootstrap/gradlew" android/gradlew
+          cp "$RUNNER_TEMP/jarvis-wrapper-bootstrap/gradlew.bat" android/gradlew.bat
+          mkdir -p android/gradle/wrapper
+          cp "$RUNNER_TEMP/jarvis-wrapper-bootstrap/gradle/wrapper/gradle-wrapper.jar" android/gradle/wrapper/
+          chmod +x android/gradlew
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Build release APK
+        run: flutter build apk --release
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: jarvis-termux-bridge-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 7
