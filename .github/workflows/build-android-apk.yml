@@ -22,7 +22,7 @@ jobs:
       - name: Set up Gradle for wrapper bootstrap
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.1.0'
+          gradle-version: '9.3.1'
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -35,7 +35,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/jarvis-wrapper-bootstrap"
           printf "plugins {}\n" > "$RUNNER_TEMP/jarvis-wrapper-bootstrap/build.gradle"
-          gradle -p "$RUNNER_TEMP/jarvis-wrapper-bootstrap" wrapper --gradle-version 9.1.0
+          gradle -p "$RUNNER_TEMP/jarvis-wrapper-bootstrap" wrapper --gradle-version 9.3.1
           cp "$RUNNER_TEMP/jarvis-wrapper-bootstrap/gradlew" android/gradlew
           cp "$RUNNER_TEMP/jarvis-wrapper-bootstrap/gradlew.bat" android/gradlew.bat
           mkdir -p android/gradle/wrapper
