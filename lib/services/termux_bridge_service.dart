@@ -14,6 +14,11 @@ class TermuxBridgeService {
   // Keep this aligned with voice_bridge.py, which rejects text over 2000 characters.
   static const int maxPromptLength = 2000;
 
+  // Gemini retries/fallback can take over a minute on a slow or busy network.
+  // The phone must wait for the gateway's full response rather than abandoning
+  // a request that Termux is still processing.
+  static const Duration requestTimeout = Duration(seconds: 180);
+
   /// Validates the endpoint before any secret is transmitted.
   /// Only the documented local /voice endpoint is accepted.
   static Uri validateEndpoint(String endpoint) {
@@ -55,7 +60,7 @@ class TermuxBridgeService {
           headers: const {'Content-Type': 'application/json'},
           body: jsonEncode({'token': token, 'text': prompt}),
         )
-        .timeout(const Duration(seconds: 45));
+        .timeout(requestTimeout);
 
     Map<String, dynamic> data;
     try {
