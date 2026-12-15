@@ -13,7 +13,7 @@ The existing JARVIS app continues to handle device-action intents locally. Only 
 
 ## Security behavior added
 
-The Flutter client now validates the destination before sending the token. It permits only `localhost`, `127.0.0.1`, or IPv6 loopback `::1`, and only the exact `/voice` path. It rejects LAN/public hosts, URL credentials, query strings, fragments, and other paths. Messages must contain 1–8000 characters.
+The Flutter client now validates the destination before sending the token. It permits only `localhost`, `127.0.0.1`, or IPv6 loopback `::1`, and only the exact `/voice` path. It rejects LAN/public hosts, URL credentials, query strings, fragments, and other paths. Messages must contain 1–2000 characters, matching the existing Termux gateway's limit.
 
 This is intentionally a same-device connection. Do not change the URL to a public IP, tunnel URL, or another device's LAN address. The token remains in the JSON body for compatibility with the existing Termux endpoint.
 
