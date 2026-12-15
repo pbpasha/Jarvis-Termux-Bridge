@@ -22,7 +22,7 @@ This is a source-level integration patch for the supplied Flutter JARVIS project
 5. Test with an ordinary conversational question. Local device actions are not routed through this bridge.
 
 ## Important limits
-- This is a source patch, not a compiled or device-tested APK.
+- The source patch has now passed Flutter tests and produced a release APK in GitHub Actions. The APK has not yet been installed or runtime-tested on the Android phone.
 - Flutter/Dart and Android SDK build tools were not available in the preparation environment, so compilation and runtime connectivity remain unverified.
 - The token is stored in this app's SharedPreferences (private app storage), not encrypted by this patch. Do not share the APK or token casually.
 - The supplied project already contains `android:usesCleartextTraffic="true"`; the local HTTP URL relies on that existing setting.
