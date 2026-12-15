@@ -22,7 +22,7 @@ This is intentionally a same-device connection. Do not change the URL to a publi
 1. Start the existing Termux voice gateway on the same Android phone.
 2. In the JARVIS app, open **Settings → JARVIS Settings → Termux Gemini Brain Connection**.
 3. Keep the URL as `http://127.0.0.1:8765/voice`.
-4. Enter the token generated/stored by the existing Termux installation.
+4. Enter the token configured for the existing Termux voice gateway. Its exact storage location depends on your installed `voice_bridge.py` configuration; do not assume a filename or upload the token to GitHub.
 5. Save the connection, then enable **Use my Termux JARVIS brain**.
 6. Ask a normal conversational question. Device-control commands should continue to use the app's local handlers.
 
