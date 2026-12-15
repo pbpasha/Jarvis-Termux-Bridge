@@ -11,7 +11,8 @@ class TermuxBridgeService {
   TermuxBridgeService._();
   static final TermuxBridgeService instance = TermuxBridgeService._();
 
-  static const int maxPromptLength = 8000;
+  // Keep this aligned with voice_bridge.py, which rejects text over 2000 characters.
+  static const int maxPromptLength = 2000;
 
   /// Validates the endpoint before any secret is transmitted.
   /// Only the documented local /voice endpoint is accepted.
@@ -44,7 +45,7 @@ class TermuxBridgeService {
     }
     if (prompt.isEmpty || prompt.length > maxPromptLength) {
       throw const FormatException(
-        'Message is empty or exceeds the 8000-character bridge limit.',
+        'Message is empty or exceeds the 2000-character Termux gateway limit.',
       );
     }
 
