@@ -15,6 +15,7 @@ import 'app_launcher_service.dart';
 import 'recovery_engine.dart';
 import 'screen_automation_service.dart';
 import 'settings_service.dart';
+import 'termux_bridge_service.dart';
 import 'skill_memory_service.dart';
 import 'system_control_service.dart';
 import 'voice_service.dart';
@@ -219,31 +220,36 @@ class TaskExecutor extends ChangeNotifier {
     final fullResponseBuffer = StringBuffer();
 
     try {
-      final stream = _ai.chatStream(
-        message: message,
-        history: List.of(_chatHistory),
-      );
-
-      await for (final token in stream) {
-        fullResponseBuffer.write(token);
-        agentMsg.text = fullResponseBuffer.toString();
+      String reply;
+      if (SettingsService.instance.termuxBridgeEnabled) {
+        // Route ordinary Chat-mode conversation through the existing local
+        // Termux Gemini gateway. Never send the shared token off-device.
+        reply = await TermuxBridgeService.instance.send(message);
+        agentMsg.text = reply;
         notifyListeners();
-      }
-
-      final reply = fullResponseBuffer.toString().trim();
-      if (reply.isEmpty) {
-        // Fallback if model yielded nothing
-        final directReply = await _ai.chat(
+      } else {
+        final stream = _ai.chatStream(
           message: message,
           history: List.of(_chatHistory),
         );
-        agentMsg.text = directReply;
-        _chatHistory.add({'role': 'user', 'content': message});
-        _chatHistory.add({'role': 'assistant', 'content': directReply});
-      } else {
-        _chatHistory.add({'role': 'user', 'content': message});
-        _chatHistory.add({'role': 'assistant', 'content': reply});
+
+        await for (final token in stream) {
+          fullResponseBuffer.write(token);
+          agentMsg.text = fullResponseBuffer.toString();
+          notifyListeners();
+        }
+
+        reply = fullResponseBuffer.toString().trim();
+        if (reply.isEmpty) {
+          reply = await _ai.chat(
+            message: message,
+            history: List.of(_chatHistory),
+          );
+          agentMsg.text = reply;
+        }
       }
+      _chatHistory.add({'role': 'user', 'content': message});
+      _chatHistory.add({'role': 'assistant', 'content': reply});
       while (_chatHistory.length > _maxChatTurns * 2) {
         _chatHistory.removeRange(0, 2);
       }
