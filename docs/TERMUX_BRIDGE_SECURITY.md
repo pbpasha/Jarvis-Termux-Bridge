@@ -22,7 +22,7 @@ This is intentionally a same-device connection. Do not change the URL to a publi
 1. Start the existing Termux voice gateway on the same Android phone.
 2. In the JARVIS app, open **Settings → JARVIS Settings → Termux Gemini Brain Connection**.
 3. Keep the URL as `http://127.0.0.1:8765/voice`.
-4. Enter the token configured for the existing Termux voice gateway. Its exact storage location depends on your installed `voice_bridge.py` configuration; do not assume a filename or upload the token to GitHub.
+4. Enter the token configured by your installed Termux voice gateway. Retrieve it from the actual gateway configuration on your phone; its storage location is not verified by this repository. Never upload the token to GitHub.
 5. Save the connection, then enable **Use my Termux JARVIS brain**.
 6. Ask a normal conversational question. Device-control commands should continue to use the app's local handlers.
 
@@ -30,7 +30,7 @@ Never commit the token, Termux configuration, database, or bot logs to this repo
 
 ## Verification status
 
-The endpoint validation tests are in `test/termux_bridge_service_test.dart`. The GitHub Actions workflow builds the Android APK when manually dispatched. A passing CI build does not prove the Termux server is running or that the phone-to-Termux request succeeds; that final runtime check must be performed on the Android device.
+The endpoint validation tests are in `test/termux_bridge_service_test.dart`. The latest CI run passed Flutter tests and produced the release APK artifact. The GitHub Actions workflow runs on pull requests targeting `main` and validates the Flutter tests before building the Android APK. A passing CI build does not prove the Termux server is running or that the phone-to-Termux request succeeds; that final runtime check must be performed on the Android device.
 
 ## Important distinction
 
